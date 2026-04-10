@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Közös Történet Generátor</title>
+    <style>
+        :root {
+            --bg-color: #1a1a2e;
+            --card-bg: #16213e;
+            --accent-color: #e94560;
+            --text-color: #e9ecef;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        h1 {
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            max-width: 1000px;
+        }
+
+        .die-card {
+            background-color: var(--card-bg);
+            border: 2px solid var(--accent-color);
+            border-radius: 15px;
+            padding: 20px;
+            width: 280px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+
+        .die-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .die-icon {
+            font-size: 50px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .result-box {
+            min-height: 100px;
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        button {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #ff5e78;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .roll-all {
+            margin-top: 40px;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            background-color: #0f3460;
+            border: 2px solid var(--accent-color);
+        }
+
+        /* Animáció a dobáshoz */
+        .rolling {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(10deg); }
+            50% { transform: rotate(-10deg); }
+            75% { transform: rotate(5deg); }
+            100% { transform: rotate(0deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🎲 Történetmesélő Kockák 🎲</h1>
+
+    <div class="container">
+        <div class="die-card" id="card-1">
+            <span class="die-icon">👤</span>
+            <h2>Szereplő</h2>
+            <div class="result-box" id="res-1">Dobja ki a főhőst!</div>
+            <button onclick="roll(1)">Dobás (D10)</button>
+        </div>
+
+        <div class="die-card" id="card-2">
+            <span class="die-icon">📍</span>
+            <h2>Helyszín</h2>
+            <div class="result-box" id="res-2">Hol kezdődik?</div>
+            <button onclick="roll(2)">Dobás (D10)</button>
+        </div>
+
+        <div class="die-card" id="card-3">
+            <span class="die-icon">⚡</span>
+            <h2>Konfliktus</h2>
+            <div class="result-box" id="res-3">Mi a probléma?</div>
+            <button onclick="roll(3)">Dobás (D10)</button>
+        </div>
+    </div>
+
+    <button class="roll-all" onclick="rollAll()">Mindent eldobok egyszerre!</button>
+
+    <script>
+        const data = {
+            1: [
+                "Egy magányos űrhajós, aki túl régóta van egyedül.",
+                "Egy beszélő kóbor macska, aki ismeri a város titkait.",
+                "Egy amnéziás időutazó egy furcsa kulccsal.",
+                "Egy morcos nyugdíjas szuperhős.",
+                "Egy robot, aki híres festő akar lenni.",
+                "Egy titokzatos könyvtáros a tiltott részlegről.",
+                "Egy kísértet, aki fél a sötéttől.",
+                "Egy erdei remete, aki érti az állatok nyelvét.",
+                "Egy elveszett idegenvezető egy ismeretlen helyen.",
+                "Egy öntudatra ébredt, kritikus konyhai robotgép."
+            ],
+            2: [
+                "Egy elhagyatott, lilán világító világítótorony.",
+                "Egy úszó város a felhők között.",
+                "A világ utolsó könyvesboltja a sivatagban.",
+                "Egy neonfényes, esős kiberpunk sikátor.",
+                "Egy nyüzsgő középkori piac.",
+                "Egy tengeralattjáró a Mariana-árok mélyén.",
+                "Egy dimenzióközi kávézó.",
+                "Az Amazonas mélye, egy aranyváros kapuja.",
+                "Egy végtelen, labirintusszerű padlás.",
+                "Egy marsi üvegház kék növényekkel."
+            ],
+            3: [
+                "Elveszett egy tárgy, ami megmenthetné a világot.",
+                "A karakterek véletlenül testet cserélnek.",
+                "Megszólal egy kikapcsolhatatlan riasztó.",
+                "Kifogytak az alapvető készletek (üzemanyag, kávé).",
+                "Egy titkos üzenet érkezik a múltból.",
+                "A gravitáció hirtelen megszűnik működni.",
+                "Egy régi ellenség bukkan fel segítséget kérve.",
+                "Egy félreértett jóslat kezd beteljesedni.",
+                "A főhős elfelejti, miért indult el.",
+                "Egy hatalmas vihar elől kell menedéket találni."
+            ]
+        };
+
+        function roll(id) {
+            const card = document.getElementById(`card-${id}`);
+            const resBox = document.getElementById(`res-${id}`);
+            
+            // Animáció hozzáadása
+            card.classList.remove('rolling');
+            void card.offsetWidth; // Reflow trigger az animáció újraindításához
+            card.classList.add('rolling');
+
+            // Véletlenszerű választás 1-10 között
+            setTimeout(() => {
+                const randomIndex = Math.floor(Math.random() * 10);
+                resBox.innerText = data[id][randomIndex];
+            }, 200);
+        }
+
+        function rollAll() {
+            roll(1);
+            roll(2);
+            roll(3);
+        }
+    </script>
+</body>
+</html>
